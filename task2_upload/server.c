@@ -125,7 +125,12 @@ int main(int argc, char *argv[]) {
     int port = (argc >= 2) ? atoi(argv[1]) : DEFAULT_PORT;
     const char *save_dir = (argc >= 3) ? argv[2] : ".";
 
-    signal(SIGINT, handle_sigint);
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = handle_sigint;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0; /* 不设置 SA_RESTART，使 SIGINT 可中断阻塞的 accept() */
+    sigaction(SIGINT, &sa, NULL);
     signal(SIGPIPE, SIG_IGN);
 
     int listen_fd = socket(AF_INET, SOCK_STREAM, 0);
